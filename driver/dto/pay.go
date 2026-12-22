@@ -63,6 +63,7 @@ type ApplicationInfo struct {
 }
 
 type SceneInfo struct {
+	RealClientIP string `json:"real_client_ip,omitempty"`
 	// 客户端IP
 	ClientIp string `json:"client_ip"`
 	// 设备ID

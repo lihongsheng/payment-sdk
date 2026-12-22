@@ -4,16 +4,17 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu"
-	ce "github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/enum"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/model"
-	"github.com/singer-stack-lab/payment-sdk/config"
-	"github.com/singer-stack-lab/payment-sdk/driver"
-	"github.com/singer-stack-lab/payment-sdk/driver/dto"
-	"github.com/singer-stack-lab/payment-sdk/enum/action"
-	p "github.com/singer-stack-lab/payment-sdk/enum/payment"
-	errors2 "github.com/singer-stack-lab/payment-sdk/errors"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu"
+	ce "github.com/lihongsheng/payment-sdk/adapter/chengxinfu/enum"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/model"
+	"github.com/lihongsheng/payment-sdk/config/acquirer"
+	"github.com/lihongsheng/payment-sdk/driver/dto"
+	driver "github.com/lihongsheng/payment-sdk/driver/iface"
+	"github.com/lihongsheng/payment-sdk/enum/action"
+	p "github.com/lihongsheng/payment-sdk/enum/payment"
+	errors2 "github.com/lihongsheng/payment-sdk/errors"
 	"net"
+	"net/http"
 	"net/url"
 	"strconv"
 	"strings"
@@ -70,7 +71,7 @@ func (a *Pay) Pay(ctx context.Context, req *dto.PayOrder) (*dto.PayResponse, err
 		return nil, fmt.Errorf("chengxinfu: missing order_id")
 	}
 	actionParams := map[string]string{}
-	if a.payment == p.Payment_Wxpay {
+	if a.payment == p.Payment_Wechat {
 		params := map[string]any{}
 		if e = json.Unmarshal([]byte(out.WxJSAPI), &params); e != nil {
 			return nil, fmt.Errorf("chengxinfu: invalid wxjsapistr: %w", e)
@@ -151,4 +152,14 @@ func (a *Pay) Close(ctx context.Context, req dto.CloseQuery) error {
 // Complete 无对应的平台能力，明确返回不支持。
 func (a *Pay) Complete(context.Context, *dto.PayOrder) (*dto.PayResponse, error) {
 	return nil, errors2.ErrorNoSupport("chengxinfu: Complete is unsupported")
+}
+
+func (a *Pay) Callback(ctx context.Context, req *http.Request) (*dto.CallbackPayDetail, error) {
+	d, err := a.ParsePayment(req)
+	if err != nil {
+		return nil, err
+	}
+	d.PaymentProduct = a.product.String()
+	d.Response = ce.CallbackSuccess
+	return d, err
 }

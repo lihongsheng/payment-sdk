@@ -8,23 +8,28 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/singer-stack-lab/payment-sdk/adapter/citic/client"
-	ce "github.com/singer-stack-lab/payment-sdk/adapter/citic/enum"
-	"github.com/singer-stack-lab/payment-sdk/adapter/citic/model"
-	"github.com/singer-stack-lab/payment-sdk/config"
-	"github.com/singer-stack-lab/payment-sdk/driver/dto"
-	p "github.com/singer-stack-lab/payment-sdk/enum/payment"
+	"github.com/lihongsheng/payment-sdk/adapter/citic/client"
+	ce "github.com/lihongsheng/payment-sdk/adapter/citic/enum"
+	"github.com/lihongsheng/payment-sdk/adapter/citic/model"
+	"github.com/lihongsheng/payment-sdk/config/acquirer"
+	"github.com/lihongsheng/payment-sdk/driver/dto"
+	p "github.com/lihongsheng/payment-sdk/enum/payment"
 )
 
 // CallbackPaymentParse 解密并验签支付通知，校验商户与必要业务字段。
 // 业务方须核对订单金额、幂等处理，成功后调用 WriteCallbackSuccess 返回加密应答。
 func CallbackPaymentParse(_ context.Context, c config.Config, req *http.Request) (*dto.CallbackPayDetail, error) {
-	if req == nil || req.Body == nil {
-		return nil, fmt.Errorf("citic: callback body required")
-	}
+
 	api, err := NewApi(c)
 	if err != nil {
 		return nil, err
+	}
+	return api.ParsePayment(req)
+}
+
+func (api *Api) ParsePayment(req *http.Request) (*dto.CallbackPayDetail, error) {
+	if req == nil || req.Body == nil {
+		return nil, fmt.Errorf("citic: callback body required")
 	}
 	body, err := client.ReadBody(req.Body)
 	if err != nil {
@@ -39,7 +44,7 @@ func CallbackPaymentParse(_ context.Context, c config.Config, req *http.Request)
 	if err = json.Unmarshal(plain, &in); err != nil {
 		return nil, fmt.Errorf("citic: invalid notification: %w", err)
 	}
-	if in.MchID != c.MchID {
+	if in.MchID != api.MchID {
 		return nil, fmt.Errorf("citic: callback merchant mismatch")
 	}
 	if in.Status != model.Text(ce.ResultSuccess) || in.ResultCode != model.Text(ce.ResultSuccess) || in.PayResult != model.Text(ce.ResultSuccess) {
@@ -67,19 +72,13 @@ func CallbackPaymentParse(_ context.Context, c config.Config, req *http.Request)
 // WriteCallbackSuccess 在业务处理成功后写出官方 Demo 规定的加密、加签通知确认。
 // req 为已成功验签的原始通知；不能使用通用的明文 success 应答代替。
 func WriteCallbackSuccess(c config.Config, w http.ResponseWriter, req *http.Request) error {
-	if req == nil || req.Header.Get(ce.HeaderTranCode) == "" {
-		return fmt.Errorf("citic: callback tranCode required")
-	}
 	api, err := NewApi(c)
 	if err != nil {
 		return err
 	}
-	headers, body, err := api.Client.Encode(req.Header.Get(ce.HeaderTranCode), []byte(ce.CallbackSuccess))
+	headers, body, err := api.SuccessResponse(req)
 	if err != nil {
 		return err
-	}
-	if version := req.Header.Get(ce.HeaderVersion); version != "" {
-		headers.Set(ce.HeaderVersion, version)
 	}
 	for k, values := range headers {
 		w.Header()[k] = values
@@ -87,4 +86,19 @@ func WriteCallbackSuccess(c config.Config, w http.ResponseWriter, req *http.Requ
 	w.WriteHeader(http.StatusOK)
 	_, err = io.WriteString(w, body)
 	return err
+}
+
+// SuccessResponse prepares the acknowledgement for a verified notification.
+func (api *Api) SuccessResponse(req *http.Request) (http.Header, string, error) {
+	if req == nil || req.Header.Get(ce.HeaderTranCode) == "" {
+		return nil, "", fmt.Errorf("citic: callback tranCode required")
+	}
+	headers, body, err := api.Client.Encode(req.Header.Get(ce.HeaderTranCode), []byte(ce.CallbackSuccess))
+	if err != nil {
+		return nil, "", err
+	}
+	if version := req.Header.Get(ce.HeaderVersion); version != "" {
+		headers.Set(ce.HeaderVersion, version)
+	}
+	return headers, body, nil
 }

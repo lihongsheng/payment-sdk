@@ -7,16 +7,17 @@ import (
 	"crypto/x509"
 	"encoding/json"
 	"encoding/pem"
-	sdk "github.com/singer-stack-lab/payment-sdk"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/client"
-	ce "github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/enum"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/model"
-	"github.com/singer-stack-lab/payment-sdk/config"
-	"github.com/singer-stack-lab/payment-sdk/driver/dto"
-	"github.com/singer-stack-lab/payment-sdk/enum/channel"
-	p "github.com/singer-stack-lab/payment-sdk/enum/payment"
-	r "github.com/singer-stack-lab/payment-sdk/enum/refund"
+	sdk "github.com/lihongsheng/payment-sdk"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/client"
+	ce "github.com/lihongsheng/payment-sdk/adapter/chengxinfu/enum"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/model"
+	opts "github.com/lihongsheng/payment-sdk/config"
+	"github.com/lihongsheng/payment-sdk/config/acquirer"
+	"github.com/lihongsheng/payment-sdk/driver/dto"
+	"github.com/lihongsheng/payment-sdk/enum/channel"
+	p "github.com/lihongsheng/payment-sdk/enum/payment"
+	r "github.com/lihongsheng/payment-sdk/enum/refund"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -127,7 +128,14 @@ func TestSDKRoundTrip(t *testing.T) {
 	defer server.Close()
 	conf := config.Config{ApiHost: server.URL, Cert: config.Cert{PublicKey: platformPub, CertPrivateKey: merchantPrivate}, Extra: `{"organiz_no":"105549","mer_no":"99911325651RE1R","mer_code":"K20241200111267","term_code":"1011215692596"}`}
 	ctx := context.Background()
-	pay, e := sdk.NewPay(conf, channel.Channel_Chengxinfu, p.Payment_Wxpay, p.PaymentProduct_LITE)
+	rawConfig, marshalErr := json.Marshal(conf)
+	if marshalErr != nil {
+		t.Fatal(marshalErr)
+	}
+	if err := sdk.ValidateConfig(channel.Channel_Chengxinfu, string(rawConfig)); err != nil {
+		t.Fatal(err)
+	}
+	pay, e := sdk.Payment(channel.Channel_Chengxinfu, opts.WithConfig(string(rawConfig)), opts.WithPayment(p.Payment_Wechat), opts.WithPaymentProduct(p.PaymentProduct_LITE))
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -139,7 +147,7 @@ func TestSDKRoundTrip(t *testing.T) {
 	if response.TradeNo != "platform1" || response.Status != p.Status_Pending || response.Action.Parameters["package"] != "prepay_id=123" {
 		t.Fatalf("unexpected pay response: %+v", response)
 	}
-	ali, e := sdk.NewPay(conf, channel.Channel_Chengxinfu, p.Payment_Alipay, p.PaymentProduct_JSAPI)
+	ali, e := sdk.Payment(channel.Channel_Chengxinfu, opts.WithAcquirer(conf), opts.WithPayment(p.Payment_Alipay), opts.WithPaymentProduct(p.PaymentProduct_JSAPI))
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -154,7 +162,7 @@ func TestSDKRoundTrip(t *testing.T) {
 	if e = pay.Close(ctx, dto.CloseQuery{TradeNo: "platform1"}); e != nil {
 		t.Fatal(e)
 	}
-	refund, e := sdk.NewRefund(conf, channel.Channel_Chengxinfu, p.Payment_Wxpay, p.PaymentProduct_JSAPI)
+	refund, e := sdk.Refund(channel.Channel_Chengxinfu, opts.WithAcquirer(conf), opts.WithPayment(p.Payment_Wechat), opts.WithPaymentProduct(p.PaymentProduct_JSAPI))
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -175,7 +183,7 @@ func TestSDKRoundTrip(t *testing.T) {
 	if _, e = pay.Query(ctx, dto.Query{}); e == nil {
 		t.Fatal("empty query accepted")
 	}
-	if _, e = sdk.NewPay(conf, channel.Channel_Chengxinfu, p.Payment_Wxpay, p.PaymentProduct_H5); e == nil {
+	if _, e = sdk.Payment(channel.Channel_Chengxinfu, opts.WithAcquirer(conf), opts.WithPayment(p.Payment_Wechat), opts.WithPaymentProduct(p.PaymentProduct_H5)); e == nil {
 		t.Fatal("unsupported product accepted")
 	}
 	cancelled, cancel := context.WithCancel(ctx)
@@ -219,7 +227,7 @@ func TestOfficialCallbackVector(t *testing.T) {
 	c := config.Config{Extra: `{"mer_no":"2001071119360E5Riu","sign_key":"07714583f82b4db8b675b32cd5e0969743"}`}
 	b, _ := json.Marshal(values)
 	req := httptest.NewRequest("POST", "/notify", strings.NewReader(string(b)))
-	detail, e := sdk.CallbackPaymentParse(context.Background(), channel.Channel_Chengxinfu, c, req)
+	detail, e := chengxinfu.CallbackPaymentParse(context.Background(), c, req)
 	if e != nil || detail.PayAmount.Total != 1 || detail.Status != p.Status_Success {
 		t.Fatalf("callback %+v %v", detail, e)
 	}
@@ -233,7 +241,7 @@ func TestOfficialCallbackVector(t *testing.T) {
 	values["sign"] = client.CallbackSign(values, key)
 	b, _ = json.Marshal(values)
 	req = httptest.NewRequest("POST", "/notify", strings.NewReader(string(b)))
-	rd, e := sdk.CallbackRefundParse(context.Background(), channel.Channel_Chengxinfu, c, req)
+	rd, e := chengxinfu.CallbackRefundParse(context.Background(), c, req)
 	if e != nil || rd.Status != r.Status_Success || rd.TradeNo != "o1" || rd.OrderNo != "" {
 		t.Fatalf("refund callback %+v %v", rd, e)
 	}

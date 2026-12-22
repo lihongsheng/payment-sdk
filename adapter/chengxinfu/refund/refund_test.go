@@ -3,13 +3,13 @@ package refund
 import (
 	"context"
 	"errors"
-	ce "github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/enum"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/internal/testutil"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/model"
-	"github.com/singer-stack-lab/payment-sdk/config"
-	"github.com/singer-stack-lab/payment-sdk/driver/dto"
-	p "github.com/singer-stack-lab/payment-sdk/enum/payment"
-	r "github.com/singer-stack-lab/payment-sdk/enum/refund"
+	ce "github.com/lihongsheng/payment-sdk/adapter/chengxinfu/enum"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/internal/testutil"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/model"
+	"github.com/lihongsheng/payment-sdk/config/acquirer"
+	"github.com/lihongsheng/payment-sdk/driver/dto"
+	p "github.com/lihongsheng/payment-sdk/enum/payment"
+	r "github.com/lihongsheng/payment-sdk/enum/refund"
 
 	"strings"
 	"testing"
@@ -57,7 +57,7 @@ func TestRefundHTTPMock(t *testing.T) {
 						}
 					}
 				}})
-				adapter, err := NewRefund(conf, p.PaymentProduct_JSAPI, p.Payment_Wxpay)
+				adapter, err := NewRefund(conf, p.PaymentProduct_JSAPI, p.Payment_Wechat)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -112,7 +112,7 @@ func TestRefundResponseErrors(t *testing.T) {
 	for _, tc := range cases {
 		for _, query := range []bool{false, true} {
 			t.Run(tc.name+map[bool]string{false: "/apply", true: "/query"}[query], func(t *testing.T) {
-				adapter, err := NewRefund(testutil.New(t, testutil.Reply{Code: tc.code, Result: model.Result{RefundAmt: tc.amount, RefundTime: tc.date}}), p.PaymentProduct_JSAPI, p.Payment_Wxpay)
+				adapter, err := NewRefund(testutil.New(t, testutil.Reply{Code: tc.code, Result: model.Result{RefundAmt: tc.amount, RefundTime: tc.date}}), p.PaymentProduct_JSAPI, p.Payment_Wechat)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -154,15 +154,15 @@ func TestRefundValidation(t *testing.T) {
 	if _, err := adapter.Query(context.Background(), dto.RefundQuery{}); err == nil {
 		t.Fatal("empty query accepted")
 	}
-	if _, err := NewRefund(config.Config{}, p.PaymentProduct_H5, p.Payment_Wxpay); err == nil {
+	if _, err := NewRefund(config.Config{}, p.PaymentProduct_H5, p.Payment_Wechat); err == nil {
 		t.Fatal("unsupported product accepted")
 	}
-	if _, err := NewRefund(config.Config{}, p.PaymentProduct_JSAPI, p.Payment_Wxpay); err == nil {
+	if _, err := NewRefund(config.Config{}, p.PaymentProduct_JSAPI, p.Payment_Wechat); err == nil {
 		t.Fatal("invalid configuration accepted")
 	}
 }
 func TestRefundCancelledRequests(t *testing.T) {
-	adapter, err := NewRefund(testutil.New(t, testutil.Reply{}), p.PaymentProduct_JSAPI, p.Payment_Wxpay)
+	adapter, err := NewRefund(testutil.New(t, testutil.Reply{}), p.PaymentProduct_JSAPI, p.Payment_Wechat)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -183,7 +183,7 @@ func TestRefundGrayCreate(t *testing.T) {
 
 	paidOrderID := grayPaidOrderID
 	refundNo := grayRefundNo
-	adapter, err := NewRefund(testutil.GrayConfig(t, grayURL), p.PaymentProduct_JSAPI, p.Payment_Wxpay)
+	adapter, err := NewRefund(testutil.GrayConfig(t, grayURL), p.PaymentProduct_JSAPI, p.Payment_Wechat)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -208,7 +208,7 @@ func TestRefundGrayQuery(t *testing.T) {
 	const grayURL = "https://qr.chengxinfu.com"
 
 	refundNo := grayRefundNo
-	adapter, err := NewRefund(testutil.GrayConfig(t, grayURL), p.PaymentProduct_JSAPI, p.Payment_Wxpay)
+	adapter, err := NewRefund(testutil.GrayConfig(t, grayURL), p.PaymentProduct_JSAPI, p.Payment_Wechat)
 	if err != nil {
 		testutil.CheckGrayBusinessResult(t, err, "退款查询")
 		return

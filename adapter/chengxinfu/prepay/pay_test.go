@@ -10,13 +10,13 @@ import (
 	"testing"
 	"time"
 
-	ce "github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/enum"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/internal/testutil"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/model"
-	"github.com/singer-stack-lab/payment-sdk/config"
-	"github.com/singer-stack-lab/payment-sdk/driver/dto"
-	"github.com/singer-stack-lab/payment-sdk/enum/action"
-	p "github.com/singer-stack-lab/payment-sdk/enum/payment"
+	ce "github.com/lihongsheng/payment-sdk/adapter/chengxinfu/enum"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/internal/testutil"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/model"
+	"github.com/lihongsheng/payment-sdk/config/acquirer"
+	"github.com/lihongsheng/payment-sdk/driver/dto"
+	"github.com/lihongsheng/payment-sdk/enum/action"
+	p "github.com/lihongsheng/payment-sdk/enum/payment"
 )
 
 // 灰度下单参数直接在本文件维护；以下是占位值，实际联调前替换为有效测试参数。
@@ -39,7 +39,7 @@ func order() *dto.PayOrder {
 
 // TestPayHTTPMock 验证两类支付产品的请求字段和前端调起参数，区分平台订单号与支付宝交易号。
 func TestPayHTTPMock(t *testing.T) {
-	for _, payment := range []p.Payment{p.Payment_Wxpay, p.Payment_Alipay} {
+	for _, payment := range []p.Payment{p.Payment_Wechat, p.Payment_Alipay} {
 		for _, product := range []p.PaymentProduct{p.PaymentProduct_JSAPI, p.PaymentProduct_LITE} {
 			t.Run(payment.String()+"/"+product.String(), func(t *testing.T) {
 				conf := testutil.New(t, testutil.Reply{Result: model.Result{OrderID: "platform1", TradeNo: "ali1", WxJSAPI: wxParameters}, Request: func(path string, v map[string]string) {
@@ -88,10 +88,10 @@ func TestPayResponseErrors(t *testing.T) {
 		payment    p.Payment
 		code, want string
 	}{
-		{"missing platform ID", model.Result{}, p.Payment_Wxpay, "", "missing order_id"},
-		{"invalid WeChat JSON", model.Result{OrderID: "p1", WxJSAPI: "{"}, p.Payment_Wxpay, "", "invalid wxjsapistr"},
+		{"missing platform ID", model.Result{}, p.Payment_Wechat, "", "missing order_id"},
+		{"invalid WeChat JSON", model.Result{OrderID: "p1", WxJSAPI: "{"}, p.Payment_Wechat, "", "invalid wxjsapistr"},
 		{"missing Alipay ID", model.Result{OrderID: "p1"}, p.Payment_Alipay, "", "missing Alipay tradeNo"},
-		{"business failure", model.Result{}, p.Payment_Wxpay, ce.ResponseCodePaymentFailed, ce.ResponseCodePaymentFailed},
+		{"business failure", model.Result{}, p.Payment_Wechat, ce.ResponseCodePaymentFailed, ce.ResponseCodePaymentFailed},
 	}
 	for _, field := range []string{"appId", "timeStamp", "nonceStr", "package", "signType", "paySign"} {
 		var values map[string]string
@@ -103,7 +103,7 @@ func TestPayResponseErrors(t *testing.T) {
 			result     model.Result
 			payment    p.Payment
 			code, want string
-		}{"missing " + field, model.Result{OrderID: "p1", WxJSAPI: string(b)}, p.Payment_Wxpay, "", "missing WeChat parameter " + field})
+		}{"missing " + field, model.Result{OrderID: "p1", WxJSAPI: string(b)}, p.Payment_Wechat, "", "missing WeChat parameter " + field})
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -142,7 +142,7 @@ func TestQueryHTTPMock(t *testing.T) {
 					t.Errorf("incorrect query: %s %v", path, v)
 				}
 			}})
-			pay, err := NewPay(conf, p.PaymentProduct_JSAPI, p.Payment_Wxpay)
+			pay, err := NewPay(conf, p.PaymentProduct_JSAPI, p.Payment_Wechat)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -176,7 +176,7 @@ func TestCloseHTTPMock(t *testing.T) {
 					t.Errorf("incorrect close: %s %v", path, v)
 				}
 			}})
-			pay, err := NewPay(conf, p.PaymentProduct_JSAPI, p.Payment_Wxpay)
+			pay, err := NewPay(conf, p.PaymentProduct_JSAPI, p.Payment_Wechat)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -224,15 +224,15 @@ func TestPayValidation(t *testing.T) {
 	if _, err := pay.Complete(context.Background(), nil); err == nil {
 		t.Fatal("unsupported Complete accepted")
 	}
-	if _, err := NewPay(config.Config{}, p.PaymentProduct_H5, p.Payment_Wxpay); err == nil {
+	if _, err := NewPay(config.Config{}, p.PaymentProduct_H5, p.Payment_Wechat); err == nil {
 		t.Fatal("unsupported product accepted")
 	}
-	if _, err := NewPay(config.Config{}, p.PaymentProduct_JSAPI, p.Payment_Wxpay); err == nil {
+	if _, err := NewPay(config.Config{}, p.PaymentProduct_JSAPI, p.Payment_Wechat); err == nil {
 		t.Fatal("invalid configuration accepted")
 	}
 }
 func TestPayCancelledRequests(t *testing.T) {
-	pay, err := NewPay(testutil.New(t, testutil.Reply{}), p.PaymentProduct_JSAPI, p.Payment_Wxpay)
+	pay, err := NewPay(testutil.New(t, testutil.Reply{}), p.PaymentProduct_JSAPI, p.Payment_Wechat)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -259,7 +259,7 @@ func TestPayGrayCreateOrder(t *testing.T) {
 	notifyURL := grayNotifyURL
 	orderIP := grayOrderIP
 	conf := testutil.GrayConfig(t, grayURL)
-	adapter, err := NewPay(conf, p.PaymentProduct_JSAPI, p.Payment_Wxpay)
+	adapter, err := NewPay(conf, p.PaymentProduct_JSAPI, p.Payment_Wechat)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -285,7 +285,7 @@ func TestPayGrayQuery(t *testing.T) {
 	if orderID == "" {
 		t.Skip("支付结果查询需要 CHENGXINFU_ORDER_ID，本测试不自动创建已支付订单")
 	}
-	adapter, err := NewPay(testutil.GrayConfig(t, grayURL), p.PaymentProduct_JSAPI, p.Payment_Wxpay)
+	adapter, err := NewPay(testutil.GrayConfig(t, grayURL), p.PaymentProduct_JSAPI, p.Payment_Wechat)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -332,7 +332,7 @@ func TestWechatMixedJSONParameters(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			adapter, err := NewPay(testutil.New(t, testutil.Reply{Result: model.Result{OrderID: "platform1", WxJSAPI: string(b)}}), p.PaymentProduct_JSAPI, p.Payment_Wxpay)
+			adapter, err := NewPay(testutil.New(t, testutil.Reply{Result: model.Result{OrderID: "platform1", WxJSAPI: string(b)}}), p.PaymentProduct_JSAPI, p.Payment_Wechat)
 			if err != nil {
 				t.Fatal(err)
 			}

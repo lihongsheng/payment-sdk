@@ -6,6 +6,8 @@ import (
 	"github.com/lihongsheng/payment-sdk/driver/iface"
 	"github.com/lihongsheng/payment-sdk/enum/channel"
 	errors2 "github.com/lihongsheng/payment-sdk/errors"
+	"maps"
+	"slices"
 	"sync"
 )
 
@@ -103,4 +105,16 @@ func Refund(channelName channel.Channel, cf config.Config) (iface.Refund, error)
 		return nil, err
 	}
 	return connector, nil
+}
+
+// ChannelOptions returns a stable snapshot without invoking third-party drivers under lock.
+func ChannelOptions() []*iface.ChannelOption {
+	driversMu.RLock()
+	snapshot := maps.Clone(paymentDrivers)
+	driversMu.RUnlock()
+	options := make([]*iface.ChannelOption, 0, len(snapshot))
+	for _, key := range slices.Sorted(maps.Keys(snapshot)) {
+		options = append(options, snapshot[key].GetConfigOptions())
+	}
+	return options
 }

@@ -7,6 +7,7 @@ import (
 	"github.com/lihongsheng/payment-sdk/adapter/lakala/prepay"
 	"github.com/lihongsheng/payment-sdk/adapter/lakala/refund"
 	"github.com/lihongsheng/payment-sdk/config"
+	"github.com/lihongsheng/payment-sdk/config/params"
 	"github.com/lihongsheng/payment-sdk/driver"
 	"github.com/lihongsheng/payment-sdk/driver/iface"
 	"github.com/lihongsheng/payment-sdk/enum"
@@ -36,7 +37,7 @@ func (p Payment) GetConfigOptions() *iface.ChannelOption {
 	return &iface.ChannelOption{
 		Channel: channel.Channel_Lakala.String(),
 		Label:   "拉卡拉支付",
-		Schema:  schema,
+		Schema:  params.Document(schema, channel.Channel_Lakala.String()),
 	}
 }
 

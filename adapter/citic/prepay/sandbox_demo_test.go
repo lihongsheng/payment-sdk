@@ -10,12 +10,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/singer-stack-lab/payment-sdk/adapter/citic"
-	ce "github.com/singer-stack-lab/payment-sdk/adapter/citic/enum"
-	"github.com/singer-stack-lab/payment-sdk/adapter/citic/internal/testutil"
-	"github.com/singer-stack-lab/payment-sdk/config"
-	"github.com/singer-stack-lab/payment-sdk/driver/dto"
-	p "github.com/singer-stack-lab/payment-sdk/enum/payment"
+	"github.com/lihongsheng/payment-sdk/adapter/citic"
+	ce "github.com/lihongsheng/payment-sdk/adapter/citic/enum"
+	"github.com/lihongsheng/payment-sdk/adapter/citic/internal/testutil"
+	"github.com/lihongsheng/payment-sdk/config/acquirer"
+	"github.com/lihongsheng/payment-sdk/driver/dto"
+	p "github.com/lihongsheng/payment-sdk/enum/payment"
 )
 
 const (
@@ -91,7 +91,7 @@ func TestCiticDemoWechatJSAPI(t *testing.T) {
 
 func runDemoWechatJSAPI(t *testing.T, c config.Config) {
 	t.Helper()
-	driver, err := NewPay(c, p.PaymentProduct_JSAPI, p.Payment_Wxpay)
+	driver, err := NewPay(c, p.PaymentProduct_JSAPI, p.Payment_Wechat)
 	if err != nil {
 		t.Fatal(err)
 	}

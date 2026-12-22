@@ -15,9 +15,9 @@ import (
 	"strings"
 	"time"
 
-	ce "github.com/singer-stack-lab/payment-sdk/adapter/citic/enum"
-	"github.com/singer-stack-lab/payment-sdk/adapter/citic/model"
-	"github.com/singer-stack-lab/payment-sdk/config"
+	ce "github.com/lihongsheng/payment-sdk/adapter/citic/enum"
+	"github.com/lihongsheng/payment-sdk/adapter/citic/model"
+	"github.com/lihongsheng/payment-sdk/config/acquirer"
 )
 
 // Client 负责加密请求、响应解密验签和双层业务状态检查，不自动重试支付请求。

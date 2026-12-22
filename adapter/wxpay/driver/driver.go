@@ -7,6 +7,7 @@ import (
 	payment2 "github.com/lihongsheng/payment-sdk/adapter/wxpay/payment"
 	"github.com/lihongsheng/payment-sdk/adapter/wxpay/refund"
 	"github.com/lihongsheng/payment-sdk/config"
+	"github.com/lihongsheng/payment-sdk/config/params"
 	"github.com/lihongsheng/payment-sdk/driver"
 	"github.com/lihongsheng/payment-sdk/driver/iface"
 	"github.com/lihongsheng/payment-sdk/enum"
@@ -49,7 +50,7 @@ func (p Payment) GetConfigOptions() *iface.ChannelOption {
 	return &iface.ChannelOption{
 		Channel: channel.Channel_Wechat.String(),
 		Label:   "微信支付",
-		Schema:  schema,
+		Schema:  params.Document(schema, channel.Channel_Wechat.String()),
 	}
 }
 

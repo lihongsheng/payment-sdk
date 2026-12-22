@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"net/http"
 
-	ce "github.com/singer-stack-lab/payment-sdk/adapter/citic/enum"
+	ce "github.com/lihongsheng/payment-sdk/adapter/citic/enum"
 )
 
 // logHeaders 只保留网关相关头，避免记录 Cookie 等认证信息。

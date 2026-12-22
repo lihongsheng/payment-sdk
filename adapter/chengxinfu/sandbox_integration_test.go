@@ -7,7 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/internal/testutil"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/internal/testutil"
 	"html"
 	"io"
 	"net/http"
@@ -18,14 +18,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/client"
-	ce "github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/enum"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/model"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/prepay"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/refund"
-	"github.com/singer-stack-lab/payment-sdk/config"
-	"github.com/singer-stack-lab/payment-sdk/driver/dto"
-	p "github.com/singer-stack-lab/payment-sdk/enum/payment"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/client"
+	ce "github.com/lihongsheng/payment-sdk/adapter/chengxinfu/enum"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/model"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/prepay"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/refund"
+	"github.com/lihongsheng/payment-sdk/config/acquirer"
+	"github.com/lihongsheng/payment-sdk/driver/dto"
+	p "github.com/lihongsheng/payment-sdk/enum/payment"
 )
 
 const sandboxHost = "https://stg5-qr.wpgjcs.com"
@@ -175,7 +175,7 @@ func TestSandboxPay(t *testing.T) {
 	if openid == "replace-with-test-openid" || appid == "" || notify == "" || orderIP == "" {
 		t.Skip("set CHENGXINFU_OPEN_ID, CHENGXINFU_APP_ID CHENGXINFU_NOTIFY_URL and CHENGXINFU_ORDER_IP to enable real payment")
 	}
-	adapter, err := prepay.NewPay(sandboxConfig(t), p.PaymentProduct_JSAPI, p.Payment_Wxpay)
+	adapter, err := prepay.NewPay(sandboxConfig(t), p.PaymentProduct_JSAPI, p.Payment_Wechat)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -199,7 +199,7 @@ func TestSandboxRefund(t *testing.T) {
 	if orderID == "" || refundNo == "" {
 		t.Skip("set CHENGXINFU_PAID_ORDER_ID and CHENGXINFU_REFUND_NO to enable real refund")
 	}
-	adapter, err := refund.NewRefund(sandboxConfig(t), p.PaymentProduct_JSAPI, p.Payment_Wxpay)
+	adapter, err := refund.NewRefund(sandboxConfig(t), p.PaymentProduct_JSAPI, p.Payment_Wechat)
 	if err != nil {
 		t.Fatal(err)
 	}

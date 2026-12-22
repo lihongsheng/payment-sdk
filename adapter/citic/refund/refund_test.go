@@ -6,15 +6,15 @@ import (
 	"net/http"
 	"testing"
 
-	ce "github.com/singer-stack-lab/payment-sdk/adapter/citic/enum"
-	"github.com/singer-stack-lab/payment-sdk/adapter/citic/internal/testutil"
-	"github.com/singer-stack-lab/payment-sdk/driver/dto"
-	p "github.com/singer-stack-lab/payment-sdk/enum/payment"
-	r "github.com/singer-stack-lab/payment-sdk/enum/refund"
+	ce "github.com/lihongsheng/payment-sdk/adapter/citic/enum"
+	"github.com/lihongsheng/payment-sdk/adapter/citic/internal/testutil"
+	"github.com/lihongsheng/payment-sdk/driver/dto"
+	p "github.com/lihongsheng/payment-sdk/enum/payment"
+	r "github.com/lihongsheng/payment-sdk/enum/refund"
 )
 
 func TestRefundAcceptedIsPending(t *testing.T) {
-	for _, payment := range []p.Payment{p.Payment_Wxpay, p.Payment_Alipay} {
+	for _, payment := range []p.Payment{p.Payment_Wechat, p.Payment_Alipay} {
 		t.Run(payment.String(), func(t *testing.T) {
 			gateway := testutil.New(t, func(req *http.Request, in map[string]any) any {
 				if req.Header.Get(ce.HeaderTranCode) != ce.TranRefund || in["outRefundNo"] != "REFUND_123" || in["totalFee"] != float64(123) || in["refundFee"] != float64(23) || in["opUserId"] != "711101000000001" || in["refundChannel"] != ce.RefundChannelOriginal {
@@ -73,7 +73,7 @@ func TestRefundValidationAndMissingRecord(t *testing.T) {
 	gateway := testutil.New(t, func(*http.Request, map[string]any) any {
 		return map[string]any{"status": "0", "resultCode": "0", "refunds": `[{"outRefundNo":"OTHER","refundFee":123}]`}
 	})
-	driver, e := NewRefund(gateway.Config, p.PaymentProduct_JSAPI, p.Payment_Wxpay)
+	driver, e := NewRefund(gateway.Config, p.PaymentProduct_JSAPI, p.Payment_Wechat)
 	if e != nil {
 		t.Fatal(e)
 	}

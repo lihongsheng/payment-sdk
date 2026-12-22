@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/singer-stack-lab/payment-sdk/adapter/citic/client"
-	ce "github.com/singer-stack-lab/payment-sdk/adapter/citic/enum"
-	"github.com/singer-stack-lab/payment-sdk/config"
+	"github.com/lihongsheng/payment-sdk/adapter/citic/client"
+	ce "github.com/lihongsheng/payment-sdk/adapter/citic/enum"
+	"github.com/lihongsheng/payment-sdk/config/acquirer"
 	"github.com/tjfoc/gmsm/sm2"
 	gmx509 "github.com/tjfoc/gmsm/x509"
 )

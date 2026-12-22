@@ -6,10 +6,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/singer-stack-lab/payment-sdk/adapter/citic/client"
-	ce "github.com/singer-stack-lab/payment-sdk/adapter/citic/enum"
-	"github.com/singer-stack-lab/payment-sdk/adapter/citic/model"
-	"github.com/singer-stack-lab/payment-sdk/config"
+	"github.com/lihongsheng/payment-sdk/adapter/citic/client"
+	ce "github.com/lihongsheng/payment-sdk/adapter/citic/enum"
+	"github.com/lihongsheng/payment-sdk/adapter/citic/model"
+	"github.com/lihongsheng/payment-sdk/config/acquirer"
 )
 
 // Api 汇集各业务复用的商户配置及协议客户端。

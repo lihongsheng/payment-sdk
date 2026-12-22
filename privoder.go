@@ -2,6 +2,8 @@ package payment_sdk
 
 import (
 	_ "github.com/lihongsheng/payment-sdk/adapter/alipay/driver"
+	_ "github.com/lihongsheng/payment-sdk/adapter/chengxinfu/driver"
+	_ "github.com/lihongsheng/payment-sdk/adapter/citic/driver"
 	_ "github.com/lihongsheng/payment-sdk/adapter/fuiou/driver"
 	_ "github.com/lihongsheng/payment-sdk/adapter/lakala/driver"
 	_ "github.com/lihongsheng/payment-sdk/adapter/wxpay/driver"
@@ -48,3 +50,6 @@ func Refund(chl channel.Channel, options ...config.Option) (iface.Refund, error)
 	}
 	return driver.Refund(chl, *cf)
 }
+
+// ChannelOptions lists registered payment channels and standalone configuration schemas.
+func ChannelOptions() []*iface.ChannelOption { return driver.ChannelOptions() }

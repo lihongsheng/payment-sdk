@@ -5,17 +5,18 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"time"
 
-	"github.com/singer-stack-lab/payment-sdk/adapter/citic"
-	ce "github.com/singer-stack-lab/payment-sdk/adapter/citic/enum"
-	"github.com/singer-stack-lab/payment-sdk/adapter/citic/model"
-	"github.com/singer-stack-lab/payment-sdk/config"
-	"github.com/singer-stack-lab/payment-sdk/driver"
-	"github.com/singer-stack-lab/payment-sdk/driver/dto"
-	p "github.com/singer-stack-lab/payment-sdk/enum/payment"
-	r "github.com/singer-stack-lab/payment-sdk/enum/refund"
-	errors2 "github.com/singer-stack-lab/payment-sdk/errors"
+	"github.com/lihongsheng/payment-sdk/adapter/citic"
+	ce "github.com/lihongsheng/payment-sdk/adapter/citic/enum"
+	"github.com/lihongsheng/payment-sdk/adapter/citic/model"
+	"github.com/lihongsheng/payment-sdk/config/acquirer"
+	"github.com/lihongsheng/payment-sdk/driver/dto"
+	driver "github.com/lihongsheng/payment-sdk/driver/iface"
+	p "github.com/lihongsheng/payment-sdk/enum/payment"
+	r "github.com/lihongsheng/payment-sdk/enum/refund"
+	errors2 "github.com/lihongsheng/payment-sdk/errors"
 )
 
 // Refund 为中信原路退款适配器，最终状态必须通过退款查询确认。
@@ -105,4 +106,9 @@ func (a *Refund) Query(ctx context.Context, req dto.RefundQuery) (*dto.RefundDet
 		}
 	}
 	return &dto.RefundDetail{RefundNo: found.OutRefundNo, TradeRefundNo: found.RefundID, OrderNo: out.OutTradeNo, TradeNo: out.TransactionID, Channel: r.RefundChannel_ORIGINAL, Status: status, SuccessTime: paid, Amount: dto.Amount{Total: int64(found.RefundFee), Currency: ce.CurrencyCNY}, OriginResponse: raw}, nil
+}
+
+func (a *Refund) IsSupportCallback() bool { return false }
+func (a *Refund) Callback(ctx context.Context, req *http.Request) (*dto.CallbackRefundDetail, error) {
+	return nil, fmt.Errorf("citic: refund callback unsupported; query refund status")
 }

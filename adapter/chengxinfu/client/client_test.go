@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/client"
-	ce "github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/enum"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/internal/testutil"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/model"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/client"
+	ce "github.com/lihongsheng/payment-sdk/adapter/chengxinfu/enum"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/internal/testutil"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/model"
 )
 
 // TestPostErrorWithoutSerialNo 保留平台失败原因，但成功或处理中响应仍须关联原请求。

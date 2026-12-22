@@ -11,12 +11,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/client"
-	ce "github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/enum"
-	"github.com/singer-stack-lab/payment-sdk/config"
-	p "github.com/singer-stack-lab/payment-sdk/enum/payment"
-	r "github.com/singer-stack-lab/payment-sdk/enum/refund"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/client"
+	ce "github.com/lihongsheng/payment-sdk/adapter/chengxinfu/enum"
+	"github.com/lihongsheng/payment-sdk/config/acquirer"
+	p "github.com/lihongsheng/payment-sdk/enum/payment"
+	r "github.com/lihongsheng/payment-sdk/enum/refund"
 )
 
 // 回调签名密钥明文放在测试文件中，与 RSA 请求密钥无关，不能用于真实商户。

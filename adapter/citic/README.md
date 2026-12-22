@@ -5,6 +5,7 @@
 支持微信、支付宝的 JSAPI / LITE 支付、支付查询、关单、原路退款、退款查询以及支付通知解密验签。其他产品明确返回不支持；文档未定义独立退款通知，退款以查询结果为准。
 
 ```go
+// sdk = github.com/lihongsheng/payment-sdk，opts = sdk/config，config = sdk/config/acquirer
 conf := config.Config{
     MchID: "收单平台商户号",
     AppID: "微信默认公众号或小程序 AppID",
@@ -24,8 +25,8 @@ conf := config.Config{
         "app_version":"1.000000"
     }`,
 }
-pay, err := infrastructure.NewPay(conf, channel.Channel_Citic, payment.Payment_Wxpay, payment.PaymentProduct_LITE)
-// 按 SDK 原有 Pay/Query/Close 和 NewRefund 接口使用。
+pay, err := sdk.Payment(channel.Channel_Citic, opts.WithAcquirer(conf), opts.WithPayment(payment.Payment_Wechat), opts.WithPaymentProduct(payment.PaymentProduct_LITE))
+// 按 SDK 原有 Pay/Query/Close 和 sdk.Refund 接口使用。
 _, _ = pay, err
 ```
 

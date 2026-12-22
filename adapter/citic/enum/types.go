@@ -2,8 +2,8 @@
 package enum
 
 import (
-	p "github.com/singer-stack-lab/payment-sdk/enum/payment"
-	r "github.com/singer-stack-lab/payment-sdk/enum/refund"
+	p "github.com/lihongsheng/payment-sdk/enum/payment"
+	r "github.com/lihongsheng/payment-sdk/enum/refund"
 )
 
 const (
@@ -122,7 +122,7 @@ type Extra struct {
 
 // Supported 限定本次接入为微信、支付宝的 JSAPI 和小程序支付。
 func Supported(payment p.Payment, product p.PaymentProduct) bool {
-	return (payment == p.Payment_Wxpay || payment == p.Payment_Alipay) && (product == p.PaymentProduct_JSAPI || product == p.PaymentProduct_LITE)
+	return (payment == p.Payment_Wechat || payment == p.Payment_Alipay) && (product == p.PaymentProduct_JSAPI || product == p.PaymentProduct_LITE)
 }
 
 // PaymentStatus 将平台支付状态转换为统一状态，未知值不推断成功。

@@ -11,11 +11,11 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/singer-stack-lab/payment-sdk/adapter/citic"
-	"github.com/singer-stack-lab/payment-sdk/adapter/citic/client"
-	ce "github.com/singer-stack-lab/payment-sdk/adapter/citic/enum"
-	"github.com/singer-stack-lab/payment-sdk/adapter/citic/internal/testutil"
-	"github.com/singer-stack-lab/payment-sdk/adapter/citic/model"
+	"github.com/lihongsheng/payment-sdk/adapter/citic"
+	"github.com/lihongsheng/payment-sdk/adapter/citic/client"
+	ce "github.com/lihongsheng/payment-sdk/adapter/citic/enum"
+	"github.com/lihongsheng/payment-sdk/adapter/citic/internal/testutil"
+	"github.com/lihongsheng/payment-sdk/adapter/citic/model"
 )
 
 func TestGatewayErrorsAndSignedResponse(t *testing.T) {

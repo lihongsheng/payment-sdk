@@ -1,7 +1,7 @@
 package enum
 
-import p "github.com/singer-stack-lab/payment-sdk/enum/payment"
-import r "github.com/singer-stack-lab/payment-sdk/enum/refund"
+import p "github.com/lihongsheng/payment-sdk/enum/payment"
+import r "github.com/lihongsheng/payment-sdk/enum/refund"
 
 // DefaultPaymentRefundAPIHost 仅供支付、查询、关单及退款使用；转账等其他业务必须独立指定地址。
 const DefaultPaymentRefundAPIHost = "https://qr.chengxinfu.com"
@@ -56,7 +56,7 @@ var AliPaymentProductMap = map[p.PaymentProduct]string{p.PaymentProduct_JSAPI: P
 
 // Payway 返回平台支付方式代码；空字符串表示不支持该支付方式或产品。
 func Payway(payment p.Payment, product p.PaymentProduct) string {
-	if payment == p.Payment_Wxpay {
+	if payment == p.Payment_Wechat {
 		return WxPaymentProductMap[product]
 	}
 	if payment == p.Payment_Alipay {
@@ -120,3 +120,6 @@ func RefundStatus(s string) r.Status {
 	}
 	return r.Status_Status_UNKNOWN
 }
+
+// CallbackSuccess is the payment and refund notification acknowledgement.
+const CallbackSuccess = `{"code":"00"}`

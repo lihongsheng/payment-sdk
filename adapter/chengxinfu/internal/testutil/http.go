@@ -14,10 +14,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/client"
-	ce "github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/enum"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/model"
-	"github.com/singer-stack-lab/payment-sdk/config"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/client"
+	ce "github.com/lihongsheng/payment-sdk/adapter/chengxinfu/enum"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/model"
+	"github.com/lihongsheng/payment-sdk/config/acquirer"
 )
 
 // Reply 指定 mock 业务响应和公共应答码；Request 可检查解密后的实际请求。

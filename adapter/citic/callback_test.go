@@ -8,13 +8,14 @@ import (
 	"strings"
 	"testing"
 
-	sdk "github.com/singer-stack-lab/payment-sdk"
-	"github.com/singer-stack-lab/payment-sdk/adapter/citic"
-	ce "github.com/singer-stack-lab/payment-sdk/adapter/citic/enum"
-	"github.com/singer-stack-lab/payment-sdk/adapter/citic/internal/testutil"
-	"github.com/singer-stack-lab/payment-sdk/config"
-	ch "github.com/singer-stack-lab/payment-sdk/enum/channel"
-	p "github.com/singer-stack-lab/payment-sdk/enum/payment"
+	sdk "github.com/lihongsheng/payment-sdk"
+	"github.com/lihongsheng/payment-sdk/adapter/citic"
+	ce "github.com/lihongsheng/payment-sdk/adapter/citic/enum"
+	"github.com/lihongsheng/payment-sdk/adapter/citic/internal/testutil"
+	opts "github.com/lihongsheng/payment-sdk/config"
+	"github.com/lihongsheng/payment-sdk/config/acquirer"
+	ch "github.com/lihongsheng/payment-sdk/enum/channel"
+	p "github.com/lihongsheng/payment-sdk/enum/payment"
 )
 
 func TestCallbackAndEncryptedAcknowledgement(t *testing.T) {
@@ -34,12 +35,27 @@ func TestCallbackAndEncryptedAcknowledgement(t *testing.T) {
 		return req
 	}
 	req := makeRequest(payload)
-	detail, e := sdk.CallbackPaymentParse(context.Background(), ch.Channel_Citic, g.Config, req)
+	rawConfig, marshalErr := json.Marshal(g.Config)
+	if marshalErr != nil {
+		t.Fatal(marshalErr)
+	}
+	if err := sdk.ValidateConfig(ch.Channel_Citic, string(rawConfig)); err != nil {
+		t.Fatal(err)
+	}
+	pay, e := sdk.Payment(ch.Channel_Citic, opts.WithConfig(string(rawConfig)))
+	if e != nil {
+		t.Fatal(e)
+	}
+	detail, e := pay.Callback(context.Background(), req)
 	if e != nil {
 		t.Fatal(e)
 	}
 	if detail.Status != p.Status_Success || detail.OrderNo != "ORDER_123" || detail.TradeNo != "BANK-123" || detail.PayAmount.Total != 123 || detail.SuccessTime == 0 || detail.BankType != "CFT" {
 		t.Fatalf("%+v", detail)
+	}
+	ack, err := g.Bank.Open(detail.Response, detail.ResponseHeaders.Get(ce.HeaderSessionKey), detail.ResponseHeaders.Get(ce.HeaderSignature))
+	if err != nil || string(ack) != ce.CallbackSuccess {
+		t.Fatalf("invalid SDK response: %v", err)
 	}
 	writer := httptest.NewRecorder()
 	if e = citic.WriteCallbackSuccess(g.Config, writer, req); e != nil {
@@ -76,24 +92,28 @@ func TestCallbackAndEncryptedAcknowledgement(t *testing.T) {
 		t.Fatal("nil callback accepted")
 	}
 	// 文档未定义退款回调，保持公共入口明确返回不支持，由退款查询确认最终状态。
-	if _, e = sdk.CallbackRefundParse(context.Background(), ch.Channel_Citic, g.Config, req); e == nil {
+	ref, e := sdk.Refund(ch.Channel_Citic, opts.WithAcquirer(g.Config))
+	if e != nil {
+		t.Fatal(e)
+	}
+	if _, e = ref.Callback(context.Background(), req); e == nil {
 		t.Fatal("undocumented refund callback accepted")
 	}
 }
 
 func TestFactoriesAndConfiguration(t *testing.T) {
 	g := testutil.New(t, func(*http.Request, map[string]any) any { return nil })
-	for _, payment := range []p.Payment{p.Payment_Wxpay, p.Payment_Alipay} {
+	for _, payment := range []p.Payment{p.Payment_Wechat, p.Payment_Alipay} {
 		for _, product := range []p.PaymentProduct{p.PaymentProduct_JSAPI, p.PaymentProduct_LITE} {
-			if _, e := sdk.NewPay(g.Config, ch.Channel_Citic, payment, product); e != nil {
+			if _, e := sdk.Payment(ch.Channel_Citic, opts.WithAcquirer(g.Config), opts.WithPayment(payment), opts.WithPaymentProduct(product)); e != nil {
 				t.Fatal(e)
 			}
-			if _, e := sdk.NewRefund(g.Config, ch.Channel_Citic, payment, product); e != nil {
+			if _, e := sdk.Refund(ch.Channel_Citic, opts.WithAcquirer(g.Config), opts.WithPayment(payment), opts.WithPaymentProduct(product)); e != nil {
 				t.Fatal(e)
 			}
 		}
 	}
-	if _, e := sdk.NewPay(g.Config, ch.Channel_Citic, p.Payment_Wxpay, p.PaymentProduct_H5); e == nil {
+	if _, e := sdk.Payment(ch.Channel_Citic, opts.WithAcquirer(g.Config), opts.WithPayment(p.Payment_Wechat), opts.WithPaymentProduct(p.PaymentProduct_H5)); e == nil {
 		t.Fatal("unsupported product accepted")
 	}
 	for _, c := range []config.Config{{}, {MchID: "m", Extra: "{"}, {MchID: "m", Extra: `{"merchant_no":"gateway"}`}} {

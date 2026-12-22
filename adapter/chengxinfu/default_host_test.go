@@ -6,14 +6,14 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/client"
-	ce "github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/enum"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/internal/testutil"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/prepay"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/refund"
-	"github.com/singer-stack-lab/payment-sdk/driver/dto"
-	p "github.com/singer-stack-lab/payment-sdk/enum/payment"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/client"
+	ce "github.com/lihongsheng/payment-sdk/adapter/chengxinfu/enum"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/internal/testutil"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/prepay"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/refund"
+	"github.com/lihongsheng/payment-sdk/driver/dto"
+	p "github.com/lihongsheng/payment-sdk/enum/payment"
 )
 
 type hostCaptureTransport func(*http.Request) (*http.Response, error)
@@ -32,11 +32,11 @@ func TestPaymentRefundDefaultHost(t *testing.T) {
 			if host == "" || host == " \t\n" {
 				want = ce.DefaultPaymentRefundAPIHost
 			}
-			payDriver, err := prepay.NewPay(c, p.PaymentProduct_JSAPI, p.Payment_Wxpay)
+			payDriver, err := prepay.NewPay(c, p.PaymentProduct_JSAPI, p.Payment_Wechat)
 			if err != nil {
 				t.Fatal(err)
 			}
-			refundDriver, err := refund.NewRefund(c, p.PaymentProduct_JSAPI, p.Payment_Wxpay)
+			refundDriver, err := refund.NewRefund(c, p.PaymentProduct_JSAPI, p.Payment_Wechat)
 			if err != nil {
 				t.Fatal(err)
 			}

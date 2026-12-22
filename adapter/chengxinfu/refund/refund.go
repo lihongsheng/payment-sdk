@@ -3,14 +3,15 @@ package refund
 import (
 	"context"
 	"fmt"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu"
-	ce "github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/enum"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/model"
-	"github.com/singer-stack-lab/payment-sdk/config"
-	"github.com/singer-stack-lab/payment-sdk/driver"
-	"github.com/singer-stack-lab/payment-sdk/driver/dto"
-	p "github.com/singer-stack-lab/payment-sdk/enum/payment"
-	r "github.com/singer-stack-lab/payment-sdk/enum/refund"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu"
+	ce "github.com/lihongsheng/payment-sdk/adapter/chengxinfu/enum"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/model"
+	"github.com/lihongsheng/payment-sdk/config/acquirer"
+	"github.com/lihongsheng/payment-sdk/driver/dto"
+	driver "github.com/lihongsheng/payment-sdk/driver/iface"
+	p "github.com/lihongsheng/payment-sdk/enum/payment"
+	r "github.com/lihongsheng/payment-sdk/enum/refund"
+	"net/http"
 	"strings"
 	"time"
 )
@@ -88,4 +89,13 @@ func (a *Refund) Query(ctx context.Context, req dto.RefundQuery) (*dto.RefundDet
 		out.MerOrderID = req.RefundNo
 	}
 	return detail(out, raw, req.OrderNo)
+}
+
+func (a *Refund) IsSupportCallback() bool { return true }
+func (a *Refund) Callback(ctx context.Context, req *http.Request) (*dto.CallbackRefundDetail, error) {
+	d, err := a.ParseRefund(req)
+	if err == nil {
+		d.Response = ce.CallbackSuccess
+	}
+	return d, err
 }

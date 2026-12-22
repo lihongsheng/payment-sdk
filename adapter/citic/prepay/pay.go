@@ -7,18 +7,19 @@ import (
 	"encoding/json"
 	"fmt"
 	"net"
+	"net/http"
 	"net/url"
 	"time"
 
-	"github.com/singer-stack-lab/payment-sdk/adapter/citic"
-	ce "github.com/singer-stack-lab/payment-sdk/adapter/citic/enum"
-	"github.com/singer-stack-lab/payment-sdk/adapter/citic/model"
-	"github.com/singer-stack-lab/payment-sdk/config"
-	"github.com/singer-stack-lab/payment-sdk/driver"
-	"github.com/singer-stack-lab/payment-sdk/driver/dto"
-	"github.com/singer-stack-lab/payment-sdk/enum/action"
-	p "github.com/singer-stack-lab/payment-sdk/enum/payment"
-	errors2 "github.com/singer-stack-lab/payment-sdk/errors"
+	"github.com/lihongsheng/payment-sdk/adapter/citic"
+	ce "github.com/lihongsheng/payment-sdk/adapter/citic/enum"
+	"github.com/lihongsheng/payment-sdk/adapter/citic/model"
+	"github.com/lihongsheng/payment-sdk/config/acquirer"
+	"github.com/lihongsheng/payment-sdk/driver/dto"
+	driver "github.com/lihongsheng/payment-sdk/driver/iface"
+	"github.com/lihongsheng/payment-sdk/enum/action"
+	p "github.com/lihongsheng/payment-sdk/enum/payment"
+	errors2 "github.com/lihongsheng/payment-sdk/errors"
 )
 
 // Pay 为中信支付适配器。
@@ -68,7 +69,7 @@ func (a *Pay) Pay(ctx context.Context, req *dto.PayOrder) (*dto.PayResponse, err
 	if err != nil {
 		return nil, err
 	}
-	in := model.PayRequest{Merchant: a.Merchant(), OutTradeNo: req.Order.OrderNo, Body: req.Order.Subject, TotalFee: req.Order.PayAmount.Total, NotifyURL: req.NotifyUrl, MchCreateIP: clientIP, TerminalInfo: string(term), DeviceInfo: req.SceneInfo.DeviceID, DeviceLocation: a.Extra.DeviceLocation, Attach: req.PassbackParams}
+	in := model.PayRequest{Merchant: a.Merchant(), OutTradeNo: req.Order.OrderNo, Body: req.Order.Subject, TotalFee: req.Order.PayAmount.Total, NotifyURL: req.NotifyUrl, MchCreateIP: clientIP, TerminalInfo: string(term), DeviceInfo: req.SceneInfo.DeviceID, DeviceLocation: a.Extra.DeviceLocation, Attach: req.PassBackParams}
 	if req.TimeExpire > 0 {
 		created := req.Order.CreateAt
 		if created.IsZero() {
@@ -82,7 +83,7 @@ func (a *Pay) Pay(ctx context.Context, req *dto.PayOrder) (*dto.PayResponse, err
 		in.TimeExpire = expiry.In(citic.Beijing).Format(citic.TimeLayout)
 	}
 	code := ce.TranAlipayJSAPI
-	if a.payment == p.Payment_Wxpay {
+	if a.payment == p.Payment_Wechat {
 		code = ce.TranWechatJSAPI
 		in.IsRaw = ce.FlagYes
 		in.SubOpenID = req.Payer.OpenID
@@ -209,4 +210,14 @@ func (a *Pay) Close(ctx context.Context, req dto.CloseQuery) error {
 // Complete 不在本次中信收单接入范围内。
 func (a *Pay) Complete(context.Context, *dto.PayOrder) (*dto.PayResponse, error) {
 	return nil, errors2.ErrorNoSupport("citic: Complete is unsupported")
+}
+
+func (a *Pay) Callback(ctx context.Context, req *http.Request) (*dto.CallbackPayDetail, error) {
+	d, err := a.ParsePayment(req)
+	if err != nil {
+		return nil, err
+	}
+	d.PaymentProduct = a.product.String()
+	d.ResponseHeaders, d.Response, err = a.SuccessResponse(req)
+	return d, err
 }

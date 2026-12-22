@@ -18,9 +18,12 @@ Complete 无对应接口，明确返回不支持。部分退款状态 6 保持�
 
 参考：https://wpdocs.chengxinfu.com/node/trade/ （报文格式、加解密说明、支付接口目录、附录）。
 
+灰度测试默认跳过。仅在有权发起真实交易的环境显式设置 CHENGXINFU_LIVE_TEST=1。
+
 ## 配置示例
 
 ```go
+// sdk = github.com/lihongsheng/payment-sdk，opts = sdk/config，config = sdk/config/acquirer
 conf := config.Config{
     ApiHost: "https://stg5-qr.wpgjcs.com",
     Cert: config.Cert{
@@ -29,8 +32,7 @@ conf := config.Config{
     },
     Extra: `{"organiz_no":"105549","mer_no":"99911325651RE1R","mer_code":"K20241200111267","term_code":"1011215692596","sign_key":"回调专用密钥"}`,
 }
-pay, err := infrastructure.NewPay(conf, channel.Channel_Chengxinfu,
-    payment.Payment_Wxpay, payment.PaymentProduct_JSAPI)
+pay, err := sdk.Payment(channel.Channel_Chengxinfu, opts.WithAcquirer(conf), opts.WithPayment(payment.Payment_Wechat), opts.WithPaymentProduct(payment.PaymentProduct_JSAPI))
 ```
 
 回调签名密钥与 RSA 密钥不同，需单独向平台获取。回调退款只提供原正向平台 order_id，故 DTO.TradeNo 设置为该值，DTO.OrderNo 留空，业务方通过已保存的平台订单号关联原订单。

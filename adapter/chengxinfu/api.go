@@ -3,10 +3,10 @@ package chengxinfu
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/client"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/enum"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/model"
-	"github.com/singer-stack-lab/payment-sdk/config"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/client"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/enum"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/model"
+	"github.com/lihongsheng/payment-sdk/config/acquirer"
 	"time"
 )
 

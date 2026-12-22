@@ -7,19 +7,19 @@ import (
 	"testing"
 	"time"
 
-	ce "github.com/singer-stack-lab/payment-sdk/adapter/citic/enum"
-	"github.com/singer-stack-lab/payment-sdk/adapter/citic/internal/testutil"
-	"github.com/singer-stack-lab/payment-sdk/adapter/citic/model"
-	"github.com/singer-stack-lab/payment-sdk/driver/dto"
-	p "github.com/singer-stack-lab/payment-sdk/enum/payment"
+	ce "github.com/lihongsheng/payment-sdk/adapter/citic/enum"
+	"github.com/lihongsheng/payment-sdk/adapter/citic/internal/testutil"
+	"github.com/lihongsheng/payment-sdk/adapter/citic/model"
+	"github.com/lihongsheng/payment-sdk/driver/dto"
+	p "github.com/lihongsheng/payment-sdk/enum/payment"
 )
 
 func payOrder() *dto.PayOrder {
-	return &dto.PayOrder{Order: dto.Order{OrderNo: "ORDER_123", Subject: "测试商品", PayAmount: dto.Amount{Total: 123, Currency: ce.CurrencyCNY}, CreateAt: time.Unix(1760000000, 0)}, Payer: dto.Payer{OpenID: "test-user", AppID: "wx123"}, NotifyUrl: "https://merchant.example/notify", SceneInfo: &dto.SceneInfo{ClientIp: "192.0.2.1", DeviceID: "cabinet-1"}, TimeExpire: 1760003600, PassbackParams: "order-data"}
+	return &dto.PayOrder{Order: dto.Order{OrderNo: "ORDER_123", Subject: "测试商品", PayAmount: dto.Amount{Total: 123, Currency: ce.CurrencyCNY}, CreateAt: time.Unix(1760000000, 0)}, Payer: dto.Payer{OpenID: "test-user", AppID: "wx123"}, NotifyUrl: "https://merchant.example/notify", SceneInfo: &dto.SceneInfo{ClientIp: "192.0.2.1", DeviceID: "cabinet-1"}, TimeExpire: 1760003600, PassBackParams: "order-data"}
 }
 
 func TestPayWechatAndAlipay(t *testing.T) {
-	for _, payment := range []p.Payment{p.Payment_Wxpay, p.Payment_Alipay} {
+	for _, payment := range []p.Payment{p.Payment_Wechat, p.Payment_Alipay} {
 		for _, product := range []p.PaymentProduct{p.PaymentProduct_JSAPI, p.PaymentProduct_LITE} {
 			t.Run(payment.String()+"/"+product.String(), func(t *testing.T) {
 				order := payOrder()
@@ -44,7 +44,7 @@ func TestPayWechatAndAlipay(t *testing.T) {
 						t.Error("missing paired order times")
 					}
 					info := map[string]any{"tradeNO": "ALI-123", "extension": true}
-					if payment == p.Payment_Wxpay {
+					if payment == p.Payment_Wechat {
 						if r.Header.Get(ce.HeaderTranCode) != ce.TranWechatJSAPI || in["subOpenid"] != "test-user" || in["subAppid"] != "wx123" || in["isRaw"] != ce.FlagYes {
 							t.Errorf("WeChat fields %v", in)
 						}
@@ -72,7 +72,7 @@ func TestPayWechatAndAlipay(t *testing.T) {
 				if out.Status != p.Status_Pending || out.OrderNo != order.Order.OrderNo || out.PayAmount.Total != 123 || out.PaymentProduct != product.String() {
 					t.Fatalf("response %+v", out)
 				}
-				if payment == p.Payment_Wxpay {
+				if payment == p.Payment_Wechat {
 					if len(out.Action.Parameters) != 6 || out.Action.Parameters["timeStamp"] != "1760000000" {
 						t.Fatalf("params %v", out.Action.Parameters)
 					}
@@ -108,7 +108,7 @@ func TestQueryCloseAndStatuses(t *testing.T) {
 				}
 				return map[string]any{"status": "0", "resultCode": "0", "mchId": "711101000000001", "outTradeNo": "ORDER_123", "transactionId": "BANK-123", "tradeState": tc.state, "totalFee": "123", "timeEnd": "20261214123456"}
 			})
-			driver, e := NewPay(gateway.Config, p.PaymentProduct_JSAPI, p.Payment_Wxpay)
+			driver, e := NewPay(gateway.Config, p.PaymentProduct_JSAPI, p.Payment_Wechat)
 			if e != nil {
 				t.Fatal(e)
 			}
@@ -131,7 +131,7 @@ func TestQueryCloseAndStatuses(t *testing.T) {
 
 func TestPayValidationAndMalformedPayInfo(t *testing.T) {
 	gateway := testutil.New(t, func(*http.Request, map[string]any) any { t.Error("unexpected HTTP call"); return nil })
-	driver, e := NewPay(gateway.Config, p.PaymentProduct_JSAPI, p.Payment_Wxpay)
+	driver, e := NewPay(gateway.Config, p.PaymentProduct_JSAPI, p.Payment_Wechat)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -145,14 +145,14 @@ func TestPayValidationAndMalformedPayInfo(t *testing.T) {
 	if _, e := driver.Pay(context.Background(), nil); e == nil {
 		t.Fatal("nil payment accepted")
 	}
-	if _, e := NewPay(gateway.Config, p.PaymentProduct_Native, p.Payment_Wxpay); e == nil {
+	if _, e := NewPay(gateway.Config, p.PaymentProduct_Qrcode, p.Payment_Wechat); e == nil {
 		t.Fatal("unsupported product accepted")
 	}
 	if _, e := driver.Complete(context.Background(), payOrder()); e == nil {
 		t.Fatal("Complete supported unexpectedly")
 	}
 	for _, s := range []string{`{}`, `{"appId":true}`, `{"appId":"wx","timeStamp":true}`, `{"appId":"wx","timeStamp":1.2}`, `null`} {
-		if _, e := actionParams(model.JSONValue(s), p.Payment_Wxpay); e == nil {
+		if _, e := actionParams(model.JSONValue(s), p.Payment_Wechat); e == nil {
 			t.Fatalf("invalid payInfo %s accepted", s)
 		}
 	}

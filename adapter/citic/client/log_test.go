@@ -8,10 +8,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/singer-stack-lab/payment-sdk/adapter/citic"
-	ce "github.com/singer-stack-lab/payment-sdk/adapter/citic/enum"
-	"github.com/singer-stack-lab/payment-sdk/adapter/citic/internal/testutil"
-	"github.com/singer-stack-lab/payment-sdk/adapter/citic/model"
+	"github.com/lihongsheng/payment-sdk/adapter/citic"
+	ce "github.com/lihongsheng/payment-sdk/adapter/citic/enum"
+	"github.com/lihongsheng/payment-sdk/adapter/citic/internal/testutil"
+	"github.com/lihongsheng/payment-sdk/adapter/citic/model"
 )
 
 type logCapture map[string]map[string]any

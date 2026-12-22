@@ -4,10 +4,12 @@ import (
 	enum1 "github.com/lihongsheng/payment-sdk/enum"
 	enum "github.com/lihongsheng/payment-sdk/enum/payment"
 	"github.com/lihongsheng/payment-sdk/enum/refund"
+	"net/http"
 	"time"
 )
 
 type CallbackPayDetail struct {
+	ResponseHeaders http.Header `json:"-"`
 	// 实付金额
 	PayAmount Amount `json:"pay_amount"`
 	// 订单号

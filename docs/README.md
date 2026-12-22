@@ -7,7 +7,7 @@
 
 ## 概述
 
-Payment SDK 是一款基于 Go 语言的支付软件开发工具包，为**支付宝、微信支付、富友、拉卡拉**等多种支付渠道提供**统一调用接口**。SDK 采用与 Go `database/sql` 相似的**驱动注册模式**，各类支付渠道均实现统一接口，接入新渠道只需实现接口并注册驱动即可。
+Payment SDK 是一款基于 Go 语言的支付软件开发工具包，为**支付宝、微信支付、富友、拉卡拉、程心付、中信银行**等多种支付渠道提供**统一调用接口**。SDK 采用与 Go `database/sql` 相似的**驱动注册模式**，各类支付渠道均实现统一接口，接入新渠道只需实现接口并注册驱动即可。
 
 ### 核心特性
 
@@ -234,8 +234,8 @@ payment-sdk/
 ├── config/
 │   ├── conf.go              # Config 结构体 & 函数式选项（WithXxx）
 │   ├── params/
-│   │   ├── options.go       # JSON Schema 类型定义（Schema / UISchema）
-│   │   └── SchemaNode.vue   # 前端动态表单渲染组件
+│   │   ├── options.go       # 兼容旧版 Schema 类型和常量
+│   │   └── document.go      # 渠道配置文档 ID
 │   └── proxy/
 │       └── proxy.go         # 代理配置
 ├── driver/
@@ -287,8 +287,10 @@ payment-sdk/
 | 支付宝 | `Channel_Alipay` | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 富友 | `Channel_Fuiou` | ✅ | ✅ | — | — | — | ✅ | ✅ | ✅ |
 | 拉卡拉 | `Channel_Lakala` | ✅ | ✅ | — | — | — | ✅ | — | — |
+| 程心付 | `Channel_Chengxinfu` | ✅ | ✅ | — | — | — | ✅ | — | — |
+| 中信银行 | `Channel_Citic` | ✅ | ✅ | — | — | — | ✅ | — | — |
 
-> 注：富友和拉卡拉为聚合支付渠道，一个渠道同时支持微信和支付宝两种支付方式。
+> 注：富友、拉卡拉、程心付和中信银行为聚合支付渠道，一个渠道同时支持微信和支付宝两种支付方式。
 
 ---
 
@@ -354,7 +356,7 @@ type Config struct {
 
 ### 动态配置（JSON Schema）
 
-每个渠道驱动通过 `GetConfigOptions()` 返回 **JSON Schema 描述**，前端可根据 Schema 动态渲染配置表单。SDK 内置了 Vue 组件 `config/params/SchemaNode.vue` 用于递归渲染 Schema 节点。
+每个渠道驱动通过 `GetConfigOptions()` 返回 **JSON Schema 描述**，前端可根据 Schema 动态渲染配置表单。[schema-form](../schema-form/README.md) 提供共用 TypeScript 核心和 Vue、React 两套渲染示例。
 
 Schema 支持以下特性：
 

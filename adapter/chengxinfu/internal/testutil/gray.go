@@ -6,9 +6,9 @@ import (
 	"testing"
 
 	"encoding/json"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/client"
-	ce "github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/enum"
-	"github.com/singer-stack-lab/payment-sdk/config"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/client"
+	ce "github.com/lihongsheng/payment-sdk/adapter/chengxinfu/enum"
+	"github.com/lihongsheng/payment-sdk/config/acquirer"
 )
 
 // RequiredEnv 读取联调必需参数；启用真实请求后缺失参数应明确失败，避免占位值伪装成成功测试。
@@ -23,6 +23,9 @@ func RequiredEnv(t *testing.T, name string) string {
 
 // GrayConfig 读取匹配灰度环境的商户配置；默认使用文件内的官方 Java Demo 公开示例密钥，也可用环境变量成对覆盖。
 func GrayConfig(t *testing.T, host string) config.Config {
+	if os.Getenv("CHENGXINFU_LIVE_TEST") != "1" {
+		t.Skip("live gateway disabled")
+	}
 	t.Helper()
 
 	if host != "https://qr.chengxinfu.com" {

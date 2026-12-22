@@ -10,14 +10,15 @@ import (
 	"strings"
 	"testing"
 
-	sdk "github.com/singer-stack-lab/payment-sdk"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu"
-	"github.com/singer-stack-lab/payment-sdk/adapter/chengxinfu/client"
-	"github.com/singer-stack-lab/payment-sdk/config"
-	"github.com/singer-stack-lab/payment-sdk/driver/dto"
-	"github.com/singer-stack-lab/payment-sdk/enum/channel"
-	p "github.com/singer-stack-lab/payment-sdk/enum/payment"
-	r "github.com/singer-stack-lab/payment-sdk/enum/refund"
+	sdk "github.com/lihongsheng/payment-sdk"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu"
+	"github.com/lihongsheng/payment-sdk/adapter/chengxinfu/client"
+	opts "github.com/lihongsheng/payment-sdk/config"
+	"github.com/lihongsheng/payment-sdk/config/acquirer"
+	"github.com/lihongsheng/payment-sdk/driver/dto"
+	"github.com/lihongsheng/payment-sdk/enum/channel"
+	p "github.com/lihongsheng/payment-sdk/enum/payment"
+	r "github.com/lihongsheng/payment-sdk/enum/refund"
 )
 
 const callbackKey = "unit-test-key"
@@ -157,11 +158,11 @@ func TestInputValidationDoesNotSendRequests(t *testing.T) {
 	}))
 	defer server.Close()
 	c := config.Config{ApiHost: server.URL, Cert: config.Cert{PublicKey: pub, CertPrivateKey: priv}, Extra: `{"organiz_no":"org1","mer_no":"merchant1","mer_code":"code1","term_code":"term1"}`}
-	pay, err := sdk.NewPay(c, channel.Channel_Chengxinfu, p.Payment_Wxpay, p.PaymentProduct_JSAPI)
+	pay, err := sdk.Payment(channel.Channel_Chengxinfu, opts.WithAcquirer(c), opts.WithPayment(p.Payment_Wechat), opts.WithPaymentProduct(p.PaymentProduct_JSAPI))
 	if err != nil {
 		t.Fatal(err)
 	}
-	refund, err := sdk.NewRefund(c, channel.Channel_Chengxinfu, p.Payment_Wxpay, p.PaymentProduct_JSAPI)
+	refund, err := sdk.Refund(channel.Channel_Chengxinfu, opts.WithAcquirer(c), opts.WithPayment(p.Payment_Wechat), opts.WithPaymentProduct(p.PaymentProduct_JSAPI))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -214,7 +215,7 @@ func TestInputValidationDoesNotSendRequests(t *testing.T) {
 	if _, err := pay.Complete(context.Background(), nil); err == nil {
 		t.Fatal("unsupported Complete accepted")
 	}
-	if _, err := sdk.NewRefund(c, channel.Channel_Chengxinfu, p.Payment_Wxpay, p.PaymentProduct_H5); err == nil {
+	if _, err := sdk.Refund(channel.Channel_Chengxinfu, opts.WithAcquirer(c), opts.WithPayment(p.Payment_Wechat), opts.WithPaymentProduct(p.PaymentProduct_H5)); err == nil {
 		t.Fatal("unsupported refund product accepted")
 	}
 }
